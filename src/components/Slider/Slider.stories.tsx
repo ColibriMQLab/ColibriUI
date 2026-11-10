@@ -99,6 +99,9 @@ const meta: Meta<SliderStoryArgs> = {
       control: { type: "select" },
       options: ["bullet", "separator"],
     },
+    fullWidth: {
+      control: { type: "boolean" },
+    },
     ariaLabel: {
       control: { type: "object" },
     },
@@ -136,6 +139,7 @@ const meta: Meta<SliderStoryArgs> = {
     showValue: true,
     ticks: tickOptions,
     tickType: "bullet",
+    fullWidth: false,
     ariaLabel: "Volume",
     name: "volume",
     minDistance: 0,
@@ -223,6 +227,79 @@ export const Range: Story = {
     ariaLabel: ["Minimum price", "Maximum price"],
     name: ["priceFrom", "priceTo"],
     minDistance: 10,
+  },
+};
+
+const priceTicks = [
+  { value: 0, label: "£0" },
+  { value: 25, label: "£25" },
+  { value: 50, label: "£50" },
+  { value: 75, label: "£75" },
+  { value: 100, label: "£100+" },
+];
+
+const BorderedContainer = ({
+  width,
+  children,
+}: {
+  width?: string;
+  children: React.ReactNode;
+}) => (
+  <div
+    style={{
+      border: "1px dashed var(--color-border-default)",
+      boxSizing: "border-box",
+      width,
+    }}
+  >
+    {children}
+  </div>
+);
+
+export const RangeFullWidth: Story = {
+  name: "Range / FullWidth",
+  render: SliderWithState,
+  parameters: {
+    layout: "padded",
+  },
+  decorators: [
+    (StoryComponent) => (
+      <BorderedContainer>
+        <StoryComponent />
+      </BorderedContainer>
+    ),
+  ],
+  args: {
+    mode: "range",
+    value: [25, 75],
+    label: "Price range",
+    ariaLabel: ["Minimum price", "Maximum price"],
+    name: ["priceFrom", "priceTo"],
+    ticks: priceTicks,
+    showValue: false,
+    fullWidth: true,
+  },
+};
+
+export const TickLabelsInNarrowContainer: Story = {
+  name: "Tick labels in a 320px container",
+  render: SliderWithState,
+  decorators: [
+    (StoryComponent) => (
+      <BorderedContainer width="20rem">
+        <StoryComponent />
+      </BorderedContainer>
+    ),
+  ],
+  args: {
+    mode: "range",
+    value: [25, 75],
+    size: "l",
+    label: "Price range",
+    ariaLabel: ["Minimum price", "Maximum price"],
+    name: ["priceFrom", "priceTo"],
+    ticks: priceTicks,
+    showValue: false,
   },
 };
 

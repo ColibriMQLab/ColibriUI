@@ -46,6 +46,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       valueFormatter = (current) => current,
       ticks = [],
       tickType = "bullet",
+      fullWidth = false,
       ariaLabel,
       name,
       className,
@@ -126,6 +127,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       typeof tick === "number" ? { value: tick, label: tick } : tick,
     );
     const horizontal = orientation === "horizontal";
+    const hasCaptions =
+      showValue || normalizedTicks.some((tick) => tick.label != null);
     const labelNode = labelPlacement !== "none" && (label || labelContent) && (
       <div className={styles.label_wrapper}>
         {labelContent && (
@@ -147,6 +150,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           styles[`pointer_${pointerSize}`],
           pointerVisibility === "hover" && styles.pointer_on_hover,
           labelPlacement === "left" && styles.label_left,
+          fullWidth && styles.full_width,
+          hasCaptions && styles.with_captions,
           reversed && styles.reversed,
           disabled && styles.disabled,
           className,

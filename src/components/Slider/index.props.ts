@@ -29,6 +29,8 @@ interface SliderCommonProps
   valueFormatter?: (value: number) => ReactNode;
   ticks?: Array<number | SliderTick>;
   tickType?: "bullet" | "separator";
+  /** Stretches a horizontal slider to the parent width. Ignored when vertical. */
+  fullWidth?: boolean;
 }
 
 export interface SliderSingleProps extends SliderCommonProps {

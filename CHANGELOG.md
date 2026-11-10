@@ -8,6 +8,7 @@
 
 ### Added
 
+- `Slider` takes `fullWidth`: a horizontal slider stretches to the parent width. It has no effect on a vertical slider.
 - `List` and `ListItem` take `renderLink`: a custom link for items with `href`, for example `next/link`, so navigation does not reload the page. `List` sets it for all items, `ListItem` overrides it for one. It gets the props the `<a>` got before (`href`, `className`, `children`, `onClick`, `tabIndex`, `aria-disabled`, `aria-current`, other anchor props); a disabled item gets no `href`. Without `renderLink` the item is still `<a href>`. Types `ListRenderLink` and `ListLinkProps`.
 - `Drawer` and `Sheet` take `onClosed`: called once the closing animation has finished and the panel with its content is removed.
 - `Typography` `size` takes sizes per breakpoint, mobile first: `size={{ base: "xs", sm: "m" }}` is `xs` below `sm` (40rem) and `m` from it. `base` applies to every width, a breakpoint from its width up (`BREAKPOINTS`); any size name works at any breakpoint, and the sizes' own mobile steps (`h1`…`h5`, `display-*`) still apply inside them. A breakpoint size replaces the previous one completely: weight and letter spacing it does not set come from the parent, not from the smaller size; an explicit `fontWeight` still wins. A plain string works as before. Type `TypographyResponsiveSize`.
@@ -19,6 +20,8 @@
 
 ### Changed
 
+- `Slider` is never wider than its parent (`max-width: 100%`): in a narrower container the track shrinks instead of overflowing. The default length (`20rem`, `16rem` for `s`, `24rem` for `l`) does not change.
+- A horizontal `Slider` whose ticks have labels, or with `showValue`, now includes the captions in its size: it reserves space below the track for the caption line (1.75rem) and `--slider-caption-inset` (`var(--space-4)`) on each side, so the edge labels no longer stick out. The overall length stays the same and the track gets shorter by the insets. Wrappers like `px-4 pb-4` added to make room for the captions can be removed.
 - **Breaking:** icon `Exit` is renamed to `SignOut`.
 - **Breaking:** icons `Plus` (was 18×18) and `ArrowNext` (was 10×16) are now 24×24 by default, like the other icons.
 - Icons `Bug`, `Cart`, `Copy`, `Plus` and `User` keep about 2px of padding inside the 24px box, like the other icons; `Pipette` is centered. `Cart` has a square `viewBox`.
