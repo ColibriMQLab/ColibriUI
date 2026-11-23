@@ -165,4 +165,30 @@ describe("<Datepicker />", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(onChangeRange).not.toHaveBeenCalled();
   });
+
+  it("links the label and hint to the input in single mode", () => {
+    render(
+      <Datepicker label="Date" hint="Pick a date" selectedDate="2099-01-12" />,
+    );
+
+    const input = screen.getByLabelText("Date");
+
+    expect(input).toHaveValue("12.01.2099");
+    expect(input).toHaveAccessibleDescription("Pick a date");
+  });
+
+  it("links the label to both inputs in range mode", () => {
+    render(
+      <Datepicker
+        label="Period"
+        selectionMode="range"
+        selectedRange={["2026-10-01", "2026-10-05"]}
+      />,
+    );
+
+    const [start, end] = screen.getAllByLabelText("Period");
+
+    expect(start).toHaveValue("01.10.2026");
+    expect(end).toHaveValue("05.10.2026");
+  });
 });

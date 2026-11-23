@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { Dropdown } from "../../../Dropdown";
 import { Calendar } from "../../../Calendar";
 import { Input } from "../../../Input";
@@ -59,6 +59,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   onChangeRange,
   ...calendarProps
 }) => {
+  const inputId = useId();
+  const labelId = label ? `${inputId}-label` : undefined;
+  const hintId = hint ? `${inputId}-hint` : undefined;
   const [date, setDate] = useState(selectedDate);
   const [range, setRange] = useState<DatepickerRangeValue>(selectedRange);
   const [isOpen, setIsOpen] = useState(false);
@@ -147,11 +150,13 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         size={size}
       >
         <BaseInput
+          aria-describedby={hintId}
           aria-expanded={isCalendarOpen}
           aria-haspopup="true"
           aria-invalid={hasError}
           autoComplete="off"
           disabled={disabled}
+          id={inputId}
           maxLength={10}
           placeholder={startPlaceholder ?? placeholder}
           readOnly
@@ -167,9 +172,11 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         size={size}
       >
         <BaseInput
+          aria-describedby={hintId}
           aria-expanded={isCalendarOpen}
           aria-haspopup="true"
           aria-invalid={hasError}
+          aria-labelledby={labelId}
           autoComplete="off"
           disabled={disabled}
           maxLength={10}
@@ -185,8 +192,11 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   return (
     <FormField
       label={label}
+      htmlFor={inputId}
+      labelId={labelId}
       required={required}
       hint={hint}
+      hintId={hintId}
       hasError={hasError}
     >
       <Dropdown
@@ -210,6 +220,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           ) : (
             <Input
               className={styles.input}
+              aria-describedby={hintId}
               aria-expanded={isCalendarOpen}
               aria-haspopup="true"
               aria-invalid={hasError}
@@ -217,6 +228,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               disabled={disabled}
               endIcon={<CalendarIcon />}
               hasError={hasError}
+              id={inputId}
               maxLength={10}
               placeholder={placeholder}
               readOnly
