@@ -1,6 +1,6 @@
 {
 	"name": "colibri-ui",
-	"version": "0.8.103",
+	"version": "0.8.104",
 	"description": "React UI components library",
 	"main": "index.js",
 	"types": "index.d.ts",
