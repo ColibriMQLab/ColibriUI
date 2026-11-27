@@ -9,7 +9,8 @@ import ts from "typescript";
 const DIST = resolve("dist");
 const REQUIRED = {
   Theme: ["BREAKPOINTS", "media", "THEMES"],
-  ".": ["BREAKPOINTS", "media", "THEMES"],
+  Status: ["STATUS_TYPE"],
+  ".": ["BREAKPOINTS", "media", "THEMES", "STATUS_TYPE"],
 };
 
 // Node cannot load CSS modules; stub them for both require and import.

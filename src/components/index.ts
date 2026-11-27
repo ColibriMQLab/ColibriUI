@@ -193,8 +193,8 @@ export type {
   SliderTick,
   SliderView,
 } from "./Slider";
-export { Status } from "./Status";
-export type { StatusProps, StatusTag } from "./Status/index.props";
+export { Status, STATUS_TYPE } from "./Status";
+export type { StatusProps, StatusTag, StatusType } from "./Status/index.props";
 export { Switch } from "./Switch";
 export type { SwitchProps } from "./Switch/index.props";
 export { TabsMenu } from "./TabsMenu";

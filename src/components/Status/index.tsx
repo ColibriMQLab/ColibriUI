@@ -4,6 +4,8 @@ import styles from "./index.module.scss";
 import type { PropsWithChildren } from "react";
 import type { StatusProps } from "./index.props";
 
+export { STATUS_TYPE } from "./index.props";
+
 export const Status = ({
   className,
   indicator,
