@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- `Accordion` button is named by its `title`. Before, every accordion had `aria-label="Toggle"`, so a screen reader announced the same name for all of them and never the title on screen. Props and markup are unchanged. Tests that look the button up by the name `Toggle` have to use the title.
 - `STATUS_TYPE` is now a value in the published package: it is exported from `colibri-ui` and `colibri-ui/Status`. Before, the types declared an enum while the build had no module for it, so an import type-checked and failed at runtime. It is a `const` object now (`STATUS_TYPE.SUCCESS` is `"success"`), and `Status` `type` accepts the plain strings without casts. New type `StatusType`; `STATUS_TYPE` stays usable as a type name. Enum-only features (`const enum` inlining, reverse mapping) are gone.
 - `Sheet` and `Drawer` no longer move focus to the first field, unlock page scroll for a moment or return focus to the opener when the parent re-renders with a new `onOpenChange`, `onClose` or `onEscKeyDown`. Effects read the latest callbacks from refs; Escape calls the latest one.
 
