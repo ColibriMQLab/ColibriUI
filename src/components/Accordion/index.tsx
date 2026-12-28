@@ -52,7 +52,6 @@ export const Accordion: FC<AccordionProps> = ({
           type="button"
           aria-expanded={isOpen}
           tabIndex={tabIndex}
-          aria-label="Toggle"
         >
           <Chevron
             className={clsx(styles.chevron, {

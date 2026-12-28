@@ -92,6 +92,60 @@ describe("<Accordion />", () => {
     expect(getContent()).toHaveStyle({ blockSize: "240px" });
   });
 
+  it("names the button after its title in both states", () => {
+    render(
+      <Accordion title="Opening hours">
+        <div>Body</div>
+      </Accordion>,
+    );
+    const button = screen.getByRole("button", { name: "Opening hours" });
+
+    expect(button).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(button);
+
+    expect(
+      screen.getByRole("button", { name: "Opening hours", expanded: true }),
+    ).toBe(button);
+  });
+
+  it("gives accordions on one page different names", () => {
+    render(
+      <>
+        <Accordion title="Hair">Hair services</Accordion>
+        <Accordion title="Nails" boldTitle defaultOpen>
+          Nail services
+        </Accordion>
+      </>,
+    );
+
+    expect(
+      screen
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-expanded")),
+    ).toEqual(["false", "true"]);
+    expect(screen.getByRole("button", { name: "Hair" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nails" })).toBeInTheDocument();
+  });
+
+  it("takes the name from a title given as nodes", () => {
+    render(
+      <Accordion
+        title={
+          <>
+            <img src="hair.png" alt="Hair" /> <b>7 services</b>
+          </>
+        }
+      >
+        Body
+      </Accordion>,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Hair 7 services" }),
+    ).toBeVisible();
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = render(
       <Accordion title="Title" defaultOpen>
