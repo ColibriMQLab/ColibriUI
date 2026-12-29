@@ -127,9 +127,13 @@
 		"stylelint-scss": "6.12.1",
 		"ts-node": "10.9.2",
 		"typescript": "5.9.3",
-		"typescript-eslint": "8.62.1"
+		"typescript-eslint": "8.79.0"
 	},
 	"resolutions": {
+		"@vitest/mocker": "4.1.12",
+		"css-select": "7.0.0",
+		"css-what": "8.1.0",
+		"domutils": "4.1.2",
 		"@babel/core": "7.29.6",
 		"@babel/plugin-transform-modules-systemjs": "7.29.4",
 		"@tootallnate/once": "2.0.1",
@@ -167,7 +171,7 @@
 		"**/terser-webpack-plugin/serialize-javascript": "7.1.7",
 		"webpack": "5.108.3",
 		"webpack-dev-middleware": "7.4.6",
-		"ws": "8.21.0",
+		"ws": "8.23.0",
 		"**/cosmiconfig/yaml": "1.10.3"
 	},
 	"peerDependencies": {
