@@ -4,14 +4,23 @@ import { Button } from "../Button";
 import { Dropdown } from "../Dropdown";
 import { CustomColorModal } from "./components/CustomColorModal";
 import { Palette } from "./components/Palette";
+import { useKeyboardClick } from "./hooks/useKeyboardClick";
 import { COLOR_PICKER_PRESETS, DEFAULT_LABELS } from "./presets";
 import { normalizeHex } from "./utils/color";
 import styles from "./ColorPicker.module.scss";
-import type { MouseEvent, MouseEventHandler, ReactElement } from "react";
+import type {
+  KeyboardEventHandler,
+  MouseEvent,
+  MouseEventHandler,
+  ReactElement,
+} from "react";
 import type { ColorPickerPreset, ColorPickerProps } from "./index.props";
 
 interface TriggerProps {
   onClick?: MouseEventHandler<HTMLElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLElement>;
+  onKeyUp?: KeyboardEventHandler<HTMLElement>;
+  tabIndex?: number;
   "aria-haspopup"?: "dialog";
 }
 
@@ -39,6 +48,10 @@ export const ColorPicker = ({
   const [isCustomOpen, setCustomOpen] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+
+  // The palette goes away together with the dropdown: without the reset it would
+  // open by itself when `showPalette` is turned on again.
+  if (!showPalette && isOpen) setOpen(false);
 
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const current = value ? normalizeHex(value) : null;
@@ -96,6 +109,8 @@ export const ColorPicker = ({
     />
   );
 
+  const keyboardHandlers = useKeyboardClick(trigger.props);
+
   const handleTriggerClick = (event: MouseEvent<HTMLElement>) => {
     trigger.props.onClick?.(event);
     if (disabled) return;
@@ -135,7 +150,9 @@ export const ColorPicker = ({
         </Dropdown>
       ) : (
         cloneElement(trigger, {
+          ...keyboardHandlers,
           onClick: handleTriggerClick,
+          tabIndex: trigger.props.tabIndex ?? 0,
           "aria-haspopup": "dialog",
         })
       )}

@@ -12,7 +12,7 @@
 
 ### Added
 
-- `ColorPicker` takes `showPalette` (default `true`). With `false` the trigger opens the custom color dialog right away, without the preset palette, for places that already show quick colors next to it.
+- `ColorPicker` takes `showPalette` (default `true`). With `false` the trigger opens the custom color dialog right away, without the preset palette, for places that already show quick colors next to it. A custom trigger that is not a native button, for example `<span role="button">`, is in the Tab order and opens the dialog with Enter and Space. Turning `showPalette` off closes an open palette, so it does not reopen by itself when turned on again.
 - `Slider` takes `fullWidth`: a horizontal slider stretches to the parent width. It has no effect on a vertical slider.
 - `List` and `ListItem` take `renderLink`: a custom link for items with `href`, for example `next/link`, so navigation does not reload the page. `List` sets it for all items, `ListItem` overrides it for one. It gets the props the `<a>` got before (`href`, `className`, `children`, `onClick`, `tabIndex`, `aria-disabled`, `aria-current`, other anchor props); a disabled item gets no `href`. Without `renderLink` the item is still `<a href>`. Types `ListRenderLink` and `ListLinkProps`.
 - `Drawer` and `Sheet` take `onClosed`: called once the closing animation has finished and the panel with its content is removed.

@@ -514,6 +514,120 @@ describe("<ColorPicker showPalette={false} />", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  describe("with a non-native trigger", () => {
+    const renderSpan = (
+      spanProps: React.HTMLAttributes<HTMLSpanElement> = {},
+      props: Partial<ColorPickerProps> = {},
+    ) =>
+      render(
+        <ColorPicker
+          showPalette={false}
+          presets={presets}
+          onChange={jest.fn()}
+          {...props}
+        >
+          <span role="button" {...spanProps}>
+            Options
+          </span>
+        </ColorPicker>,
+      );
+
+    it.each(["{Enter}", " "])(
+      "is in the Tab order and opens the dialog with key '%s'",
+      async (key) => {
+        const user = userEvent.setup();
+        const onClick = jest.fn();
+        renderSpan({ onClick });
+        const trigger = screen.getByRole("button", { name: "Options" });
+
+        await user.tab();
+        expect(trigger).toHaveFocus();
+        await user.keyboard(key);
+
+        expect(screen.getByRole("dialog")).toBeInTheDocument();
+        expect(onClick).toHaveBeenCalledTimes(1);
+
+        await user.keyboard("{Escape}");
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(trigger).toHaveFocus();
+      },
+    );
+
+    it("keeps its own tabIndex and key handlers, which can cancel opening", async () => {
+      const user = userEvent.setup();
+      const onKeyDown = jest.fn((event: React.KeyboardEvent) =>
+        event.preventDefault(),
+      );
+      const onKeyUp = jest.fn();
+      renderSpan({ tabIndex: -1, onKeyDown, onKeyUp });
+      const trigger = screen.getByRole("button", { name: "Options" });
+
+      expect(trigger).toHaveAttribute("tabindex", "-1");
+      act(() => trigger.focus());
+      await user.keyboard("{Enter} ");
+
+      expect(onKeyDown).toHaveBeenCalledTimes(2);
+      expect(onKeyUp).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("does not open with the keyboard when disabled", async () => {
+      const user = userEvent.setup();
+      renderSpan({}, { disabled: true });
+
+      await user.tab();
+      await user.keyboard("{Enter} ");
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
+  it("calls onClick of a native trigger once per key press", async () => {
+    const user = userEvent.setup();
+    const onClick = jest.fn();
+    render(
+      <ColorPicker showPalette={false} disabled onChange={jest.fn()}>
+        <button type="button" onClick={onClick}>
+          Options
+        </button>
+      </ColorPicker>,
+    );
+
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await user.keyboard(" ");
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not reopen the palette when showPalette is turned off and on", async () => {
+    const user = userEvent.setup();
+    const picker = (showPalette: boolean) => (
+      <ColorPicker
+        presets={presets}
+        onChange={jest.fn()}
+        showPalette={showPalette}
+      />
+    );
+    const { rerender } = render(picker(true));
+    const getTrigger = () =>
+      screen.getByRole("button", { name: "Choose color" });
+
+    await user.click(getTrigger());
+    expect(screen.getByRole("group", { name: "Colors" })).toBeInTheDocument();
+
+    rerender(picker(false));
+    expectNoPalette();
+    await user.click(getTrigger());
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    rerender(picker(true));
+    expectNoPalette();
+
+    await user.click(getTrigger());
+    expect(screen.getByRole("group", { name: "Colors" })).toBeInTheDocument();
+  });
+
   it("closes only the color dialog on Escape inside another modal", async () => {
     const user = userEvent.setup();
     const onOuterClose = jest.fn();
