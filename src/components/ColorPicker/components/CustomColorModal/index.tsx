@@ -51,7 +51,7 @@ export const CustomColorModal = ({
 
   return (
     <Modal onClose={onClose}>
-      <Modal.Header>
+      <Modal.Header closeAriaLabel={labels.close}>
         <Modal.Title>{labels.customTitle}</Modal.Title>
       </Modal.Header>
       <Modal.Body>

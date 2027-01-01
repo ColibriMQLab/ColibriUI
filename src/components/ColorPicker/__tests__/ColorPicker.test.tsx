@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { Modal } from "../../Modal";
 import { ColorPicker } from "..";
-import type { ColorPickerProps } from "..";
+import type { ColorPickerLabels, ColorPickerProps } from "..";
 
 const presets = [
   { value: "#D81B60", label: "Cherry blossom" },
@@ -344,6 +345,206 @@ describe("<ColorPicker />", () => {
     ).toHaveNoViolations();
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Add custom color" }));
+    expect(
+      await axe(document.body, { rules: { region: { enabled: false } } }),
+    ).toHaveNoViolations();
+  });
+
+  it("names the dialog close button with the close label", () => {
+    const { trigger } = renderPicker({ labels: { close: "Schließen" } });
+
+    openCustom(trigger);
+
+    expect(
+      screen.getByRole("button", { name: "Schließen" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Close modal" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the default close label for a full labels object without close", () => {
+    // Type check: `close` was added later and must stay optional.
+    const labels: ColorPickerLabels = {
+      trigger: "Choose color",
+      palette: "Colors",
+      addCustom: "Add custom color",
+      customTitle: "Title",
+      customDescription: "Description",
+      preview: "A",
+      hex: "Hex",
+      eyeDropper: "Eye dropper",
+      saturation: "Saturation",
+      hue: "Hue",
+      cancel: "Cancel",
+      save: "Save",
+    };
+    const { trigger } = renderPicker({ labels });
+
+    openCustom(trigger);
+
+    expect(
+      screen.getByRole("button", { name: "Close modal" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("<ColorPicker showPalette={false} />", () => {
+  const expectNoPalette = () =>
+    expect(
+      screen.queryByRole("group", { name: "Colors" }),
+    ).not.toBeInTheDocument();
+
+  it("opens the custom color dialog on click, without the palette", async () => {
+    const user = userEvent.setup();
+    const { trigger } = renderPicker({ showPalette: false, value: "#0B8043" });
+
+    expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+    await user.click(trigger);
+
+    expect(screen.getByRole("dialog")).toHaveAccessibleName(
+      "Choose custom color",
+    );
+    expect(screen.getByLabelText("Hex")).toHaveValue("#0b8043");
+    expectNoPalette();
+  });
+
+  it.each(["{Enter}", " "])("opens the dialog with key '%s'", async (key) => {
+    const user = userEvent.setup();
+    renderPicker({ showPalette: false });
+
+    await user.tab();
+    await user.keyboard(key);
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expectNoPalette();
+  });
+
+  it("starts from the first preset without a value", () => {
+    const { trigger } = renderPicker({ showPalette: false });
+
+    fireEvent.click(trigger);
+
+    expect(screen.getByLabelText("Hex")).toHaveValue("#d81b60");
+  });
+
+  it("calls onChange only on Save and returns focus to the trigger", async () => {
+    const user = userEvent.setup();
+    const { onChange, trigger } = renderPicker({ showPalette: false });
+
+    await user.click(trigger);
+    const hex = screen.getByLabelText("Hex");
+    await user.clear(hex);
+    await user.type(hex, "#00ff00");
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("#00ff00");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it.each(["Cancel", "Close modal", "Escape"])(
+    "discards the draft on %s and returns focus to the trigger",
+    async (way) => {
+      const user = userEvent.setup();
+      const { onChange, trigger } = renderPicker({
+        showPalette: false,
+        value: "#d81b60",
+      });
+
+      await user.click(trigger);
+      fireEvent.keyDown(screen.getByRole("slider", { name: "Hue" }), {
+        key: "Home",
+      });
+      if (way === "Escape") await user.keyboard("{Escape}");
+      else await user.click(screen.getByRole("button", { name: way }));
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(trigger).toHaveFocus();
+    },
+  );
+
+  it("keeps onClick and ref of a custom trigger and returns focus to it", () => {
+    const onClick = jest.fn();
+    const ref = React.createRef<HTMLButtonElement>();
+    render(
+      <ColorPicker showPalette={false} presets={presets} onChange={jest.fn()}>
+        <button type="button" ref={ref} onClick={onClick}>
+          Options
+        </button>
+      </ColorPicker>,
+    );
+    const trigger = screen.getByRole("button", { name: "Options" });
+
+    expect(ref.current).toBe(trigger);
+    expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+
+    // fireEvent does not focus the button, like a click in Safari.
+    fireEvent.click(trigger);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClick.mock.calls[0][0]).toHaveProperty("type", "click");
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(trigger).toHaveFocus();
+    expect(ref.current).toBe(trigger);
+  });
+
+  it("does not open when disabled", () => {
+    const { trigger } = renderPicker({ showPalette: false, disabled: true });
+
+    fireEvent.click(trigger);
+
+    expect(trigger).toBeDisabled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("does not open from a custom trigger when disabled", () => {
+    render(
+      <ColorPicker showPalette={false} disabled onChange={jest.fn()}>
+        <button type="button">Options</button>
+      </ColorPicker>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Options" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("closes only the color dialog on Escape inside another modal", async () => {
+    const user = userEvent.setup();
+    const onOuterClose = jest.fn();
+    render(
+      <Modal title="Outer" onClose={onOuterClose}>
+        <ColorPicker
+          showPalette={false}
+          presets={presets}
+          onChange={jest.fn()}
+        />
+      </Modal>,
+    );
+    const trigger = screen.getByRole("button", { name: "Choose color" });
+
+    await user.click(trigger);
+    expect(screen.getAllByRole("dialog")).toHaveLength(2);
+    await user.keyboard("{Escape}");
+
+    expect(onOuterClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Outer");
+    expect(trigger).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(onOuterClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("has no axe violations", async () => {
+    const { trigger } = renderPicker({ showPalette: false });
+
+    fireEvent.click(trigger);
+
     expect(
       await axe(document.body, { rules: { region: { enabled: false } } }),
     ).toHaveNoViolations();

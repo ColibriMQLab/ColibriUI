@@ -7,9 +7,12 @@
 - `Accordion` button is named by its `title`. Before, every accordion had `aria-label="Toggle"`, so a screen reader announced the same name for all of them and never the title on screen. Props and markup are unchanged. Tests that look the button up by the name `Toggle` have to use the title.
 - `STATUS_TYPE` is now a value in the published package: it is exported from `colibri-ui` and `colibri-ui/Status`. Before, the types declared an enum while the build had no module for it, so an import type-checked and failed at runtime. It is a `const` object now (`STATUS_TYPE.SUCCESS` is `"success"`), and `Status` `type` accepts the plain strings without casts. New type `StatusType`; `STATUS_TYPE` stays usable as a type name. Enum-only features (`const enum` inlining, reverse mapping) are gone.
 - `Sheet` and `Drawer` no longer move focus to the first field, unlock page scroll for a moment or return focus to the opener when the parent re-renders with a new `onOpenChange`, `onClose` or `onEscKeyDown`. Effects read the latest callbacks from refs; Escape calls the latest one.
+- `Modal.Header` close button stays at the end of the line in RTL: with `dir="rtl"` it is on the left. Before, it stuck to the title. LTR does not change.
+- `ColorPicker` custom color dialog: the close button takes its accessible name from the new label `close` (default `"Close modal"`, as before). Before, it was always in English. The key is optional in `ColorPickerLabels`.
 
 ### Added
 
+- `ColorPicker` takes `showPalette` (default `true`). With `false` the trigger opens the custom color dialog right away, without the preset palette, for places that already show quick colors next to it.
 - `Slider` takes `fullWidth`: a horizontal slider stretches to the parent width. It has no effect on a vertical slider.
 - `List` and `ListItem` take `renderLink`: a custom link for items with `href`, for example `next/link`, so navigation does not reload the page. `List` sets it for all items, `ListItem` overrides it for one. It gets the props the `<a>` got before (`href`, `className`, `children`, `onClick`, `tabIndex`, `aria-disabled`, `aria-current`, other anchor props); a disabled item gets no `href`. Without `renderLink` the item is still `<a href>`. Types `ListRenderLink` and `ListLinkProps`.
 - `Drawer` and `Sheet` take `onClosed`: called once the closing animation has finished and the panel with its content is removed.

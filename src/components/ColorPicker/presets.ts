@@ -41,4 +41,5 @@ export const DEFAULT_LABELS: ColorPickerLabels = {
   hue: "Hue",
   cancel: "Cancel",
   save: "Save",
+  close: "Close modal",
 };

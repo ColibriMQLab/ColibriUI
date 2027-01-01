@@ -18,19 +18,28 @@ With a custom trigger:
 </ColorPicker>
 ```
 
+Without the palette, for example next to your own quick colors:
+
+```tsx
+<ColorPicker showPalette={false} value={color} onChange={setColor}>
+  <Button variant="secondary">Custom color</Button>
+</ColorPicker>
+```
+
 ## Props
 
-| Prop        | Type                         | Default                | Description                                                                                                                           |
-| ----------- | ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`     | `string`                     | `undefined`            | Current color in HEX (`#abc` or `#aabbcc`, any case). A color missing from `presets` is shown as an extra selected swatch before "+". |
-| `onChange`  | `(color: string) => void`    | Required               | Called with the chosen color as lowercase `#rrggbb`, from a preset or from Save.                                                      |
-| `presets`   | `ColorPickerPreset[]`        | `COLOR_PICKER_PRESETS` | Preset colors. Invalid HEX values are skipped.                                                                                        |
-| `columns`   | `number`                     | `6`                    | Number of grid columns.                                                                                                               |
-| `disabled`  | `boolean`                    | `false`                | Disables the default trigger and prevents opening.                                                                                    |
-| `placement` | `Placement` (Floating UI)    | `"bottom-start"`       | Dropdown placement.                                                                                                                   |
-| `zIndex`    | `number`                     | `undefined`            | Dropdown z-index.                                                                                                                     |
-| `labels`    | `Partial<ColorPickerLabels>` | English texts          | Texts and accessible names. Missing keys use the defaults.                                                                            |
-| `children`  | `ReactElement`               | Round outline button   | Custom trigger. It must accept a `ref` and click handlers, like `Button`.                                                             |
+| Prop          | Type                         | Default                | Description                                                                                                                                          |
+| ------------- | ---------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`       | `string`                     | `undefined`            | Current color in HEX (`#abc` or `#aabbcc`, any case). A color missing from `presets` is shown as an extra selected swatch before "+".                |
+| `onChange`    | `(color: string) => void`    | Required               | Called with the chosen color as lowercase `#rrggbb`, from a preset or from Save.                                                                     |
+| `presets`     | `ColorPickerPreset[]`        | `COLOR_PICKER_PRESETS` | Preset colors. Invalid HEX values are skipped.                                                                                                       |
+| `columns`     | `number`                     | `6`                    | Number of grid columns.                                                                                                                              |
+| `disabled`    | `boolean`                    | `false`                | Disables the default trigger and prevents opening.                                                                                                   |
+| `showPalette` | `boolean`                    | `true`                 | Whether the trigger opens the palette. With `false` it opens the custom color dialog right away; `columns`, `placement` and `zIndex` have no effect. |
+| `placement`   | `Placement` (Floating UI)    | `"bottom-start"`       | Dropdown placement.                                                                                                                                  |
+| `zIndex`      | `number`                     | `undefined`            | Dropdown z-index.                                                                                                                                    |
+| `labels`      | `Partial<ColorPickerLabels>` | English texts          | Texts and accessible names. Missing keys use the defaults.                                                                                           |
+| `children`    | `ReactElement`               | Round outline button   | Custom trigger. It must accept a `ref` and click handlers, like `Button`.                                                                            |
 
 ### ColorPickerPreset
 
@@ -42,6 +51,8 @@ With a custom trigger:
 `COLOR_PICKER_PRESETS` is exported: 24 colors in a 6 × 4 grid, as in Google Calendar.
 
 ### ColorPickerLabels
+
+`close` names the close button of the dialog. It is optional in the type, so existing full `ColorPickerLabels` objects still compile.
 
 | Key                 | Default                                                                       |
 | ------------------- | ----------------------------------------------------------------------------- |
@@ -57,6 +68,7 @@ With a custom trigger:
 | `hue`               | `"Hue"`                                                                       |
 | `cancel`            | `"Cancel"`                                                                    |
 | `save`              | `"Save"`                                                                      |
+| `close`             | `"Close modal"`                                                               |
 
 ## Behavior notes
 
@@ -65,6 +77,7 @@ With a custom trigger:
 - When the dropdown opens, focus moves to the selected swatch, or to the first item ("+" when there are no colors). Arrow keys move across the grid, Home and End go to the first and the last item, Escape closes the dropdown.
 - Tab and Shift+Tab close the dropdown and continue from the trigger. This also works inside a `Modal`: the dropdown is portaled outside the modal, so focus leaves it through the trigger.
 - After a choice, Escape or "+", focus returns to the trigger. When the dialog closes, focus returns to the trigger as well.
+- With `showPalette={false}` a click, Enter or Space on the trigger opens the dialog. The trigger gets `aria-haspopup="dialog"`; the `onClick` and `ref` of a custom trigger keep working. It must be a native button or render one, like `Button`. `presets` only set the starting color when there is no `value`.
 - The dialog starts from `value`, or from the first preset when there is no value. The draft is kept in HSV, so dragging brightness to black or entering grey does not reset the hue.
 - HEX field: a full `#rrggbb` applies while typing, a short `#abc` applies on blur or Enter (focus stays in the field), invalid input is marked as an error and reverts on blur.
 - Saturation area: arrow keys change saturation and brightness by 1, with Shift by 10. Hue bar: arrow keys change by 1°, with Shift by 10°, Home and End go to the ends.

@@ -19,6 +19,7 @@ const meta: Meta<ColorPickerProps> = {
     value: "#d81b60",
     columns: 6,
     disabled: false,
+    showPalette: true,
     placement: "bottom-start",
     onChange: fn(),
   },
@@ -26,6 +27,7 @@ const meta: Meta<ColorPickerProps> = {
     value: { control: { type: "color" } },
     columns: { control: { type: "number", min: 1 } },
     disabled: { control: { type: "boolean" } },
+    showPalette: { control: { type: "boolean" } },
     placement: {
       control: { type: "select" },
       options: ["bottom-start", "bottom", "bottom-end", "top-start", "right"],
@@ -133,6 +135,7 @@ export const CustomLabels: Story = {
       hue: "Hue angle",
       cancel: "Discard",
       save: "Apply",
+      close: "Close color dialog",
     },
   },
   render: (args) => <ControlledPicker {...args} />,
@@ -151,6 +154,48 @@ export const TriggerOnly: Story = {
           onChange(next);
         }}
       />
+    );
+  },
+};
+
+export const WithoutPalette: Story = {
+  args: { showPalette: false },
+  render: (args) => <ControlledPicker {...args} />,
+};
+
+export const WithoutPaletteCustomTrigger: Story = {
+  args: { showPalette: false },
+  render: ({ value, onChange, ...args }) => {
+    const [color, setColor] = useState(value);
+    const handleChange = (next: string) => {
+      setColor(next);
+      onChange(next);
+    };
+
+    return (
+      <div style={{ alignItems: "center", display: "flex", gap: "0.5rem" }}>
+        {COLOR_PICKER_PRESETS.slice(0, 4).map((preset) => (
+          <button
+            key={preset.value}
+            type="button"
+            aria-label={preset.label}
+            aria-pressed={preset.value === color}
+            onClick={() => handleChange(preset.value)}
+            style={{
+              backgroundColor: preset.value,
+              borderRadius: "50%",
+              height: "1.5rem",
+              width: "1.5rem",
+            }}
+          />
+        ))}
+        <ColorPicker {...args} value={color} onChange={handleChange}>
+          <Button variant="secondary" size="s">
+            Custom color
+          </Button>
+        </ColorPicker>
+        <Typography>{color}</Typography>
+      </div>
     );
   },
 };

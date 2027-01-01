@@ -26,6 +26,8 @@ export interface ColorPickerLabels {
   hue: string;
   cancel: string;
   save: string;
+  /** Close button of the custom color dialog. */
+  close?: string;
 }
 
 export interface ColorPickerProps extends TestIdProps {
@@ -38,6 +40,11 @@ export interface ColorPickerProps extends TestIdProps {
   /** Number of grid columns. */
   columns?: number;
   disabled?: boolean;
+  /**
+   * Whether the trigger opens the preset palette. With `false` it opens the
+   * custom color dialog right away. Defaults to `true`.
+   */
+  showPalette?: boolean;
   placement?: Placement;
   zIndex?: number;
   /** Texts and accessible names. Missing keys use English defaults. */

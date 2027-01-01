@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import { Modal } from ".";
 import { Button } from "../Button";
 import { fn } from "storybook/test";
@@ -143,6 +143,71 @@ export const OverlayHeader: Story = {
                 <div>3 Oct - 4 Oct</div>
               </div>
               <Button variant="secondary">Filters</Button>
+            </Modal.Header>
+            <Modal.Body bleed>
+              <div style={mapStyle} />
+            </Modal.Body>
+          </Modal>
+        )}
+      </>
+    );
+  },
+};
+
+// The modal is portaled to the body, so the direction is set on the document.
+const useRtlDocument = () => {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previous = root.dir;
+    root.dir = "rtl";
+
+    return () => {
+      root.dir = previous;
+    };
+  }, []);
+};
+
+export const RightToLeft: Story = {
+  render: (args) => {
+    const { isOpen, open, close } = useModalState(args.onClose);
+    useRtlDocument();
+
+    return (
+      <>
+        {!isOpen && <Button onClick={open}>فتح</Button>}
+        {isOpen && (
+          <Modal onClose={close}>
+            <Modal.Header closeAriaLabel="إغلاق">
+              <Modal.Title>إعدادات</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>زر الإغلاق في نهاية السطر، على اليسار.</Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={close}>
+                إلغاء
+              </Button>
+              <Button onClick={close}>حفظ</Button>
+            </Modal.Footer>
+          </Modal>
+        )}
+      </>
+    );
+  },
+};
+
+export const RightToLeftOverlayHeader: Story = {
+  render: (args) => {
+    const { isOpen, open, close } = useModalState(args.onClose);
+    useRtlDocument();
+
+    return (
+      <>
+        {!isOpen && <Button onClick={open}>فتح</Button>}
+        {isOpen && (
+          <Modal onClose={close}>
+            <Modal.Header overlay closeAriaLabel="إغلاق">
+              <div style={surfaceStyle}>
+                <Modal.Title>لندن</Modal.Title>
+              </div>
             </Modal.Header>
             <Modal.Body bleed>
               <div style={mapStyle} />

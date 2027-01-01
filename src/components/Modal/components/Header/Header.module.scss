@@ -26,7 +26,7 @@
 }
 
 .close {
-  margin-left: auto;
+  margin-inline-start: auto;
 
   .root_overlay & {
     background-color: var(--component-modal-bg);
